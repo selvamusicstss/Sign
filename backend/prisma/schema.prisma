@@ -1,0 +1,313 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model for authentication and user management
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  password          String
+  firstName         String
+  lastName          String
+  phone             String?
+  avatar            String?
+  isEmailVerified   Boolean   @default(false)
+  emailVerifyToken  String?
+  resetPasswordToken String?
+  resetPasswordExpires DateTime?
+  lastLogin         DateTime?
+  isActive          Boolean   @default(true)
+  role              UserRole  @default(USER)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  // Relationships
+  createdEnvelopes  Envelope[] @relation("EnvelopeCreator")
+  signatures        Signature[]
+  auditLogs         AuditLog[]
+  templates         Template[]
+  refreshTokens     RefreshToken[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
+
+// Envelope model for document signing workflows
+model Envelope {
+  id              String          @id @default(cuid())
+  title           String
+  description     String?
+  status          EnvelopeStatus  @default(DRAFT)
+  createdById     String
+  documentId      String?
+  templateId      String?
+  signingOrder    SigningOrder    @default(PARALLEL)
+  expiresAt       DateTime?
+  completedAt     DateTime?
+  voidedAt        DateTime?
+  voidReason      String?
+  emailSubject    String?
+  emailMessage    String?
+  reminderEnabled Boolean         @default(true)
+  reminderDays    Int             @default(3)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  // Relationships
+  createdBy       User            @relation("EnvelopeCreator", fields: [createdById], references: [id])
+  document        Document?       @relation(fields: [documentId], references: [id])
+  template        Template?       @relation(fields: [templateId], references: [id])
+  recipients      Recipient[]
+  signatures      Signature[]
+  auditLogs       AuditLog[]
+  fields          Field[]
+
+  @@map("envelopes")
+}
+
+// Document model for file management
+model Document {
+  id              String      @id @default(cuid())
+  filename        String
+  originalName    String
+  mimeType        String
+  size            Int
+  s3Key           String      @unique
+  s3Bucket        String
+  encryptionKey   String
+  checksum        String
+  pages           Int         @default(1)
+  isProcessed     Boolean     @default(false)
+  processingError String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  // Relationships
+  envelopes       Envelope[]
+  templates       Template[]
+
+  @@map("documents")
+}
+
+// Template model for reusable document templates
+model Template {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  documentId  String
+  createdById String
+  isPublic    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relationships
+  document    Document   @relation(fields: [documentId], references: [id])
+  createdBy   User       @relation(fields: [createdById], references: [id])
+  envelopes   Envelope[]
+  fields      Field[]
+
+  @@map("templates")
+}
+
+// Recipient model for envelope recipients
+model Recipient {
+  id              String          @id @default(cuid())
+  envelopeId      String
+  email           String
+  firstName       String
+  lastName        String
+  role            RecipientRole   @default(SIGNER)
+  signingOrder    Int             @default(1)
+  status          RecipientStatus @default(PENDING)
+  accessToken     String          @unique @default(cuid())
+  accessedAt      DateTime?
+  completedAt     DateTime?
+  declinedAt      DateTime?
+  declineReason   String?
+  ipAddress       String?
+  userAgent       String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  // Relationships
+  envelope        Envelope        @relation(fields: [envelopeId], references: [id], onDelete: Cascade)
+  signatures      Signature[]
+
+  @@map("recipients")
+}
+
+// Field model for signature/form fields
+model Field {
+  id          String      @id @default(cuid())
+  envelopeId  String?
+  templateId  String?
+  type        FieldType
+  label       String?
+  x           Float
+  y           Float
+  width       Float
+  height      Float
+  page        Int         @default(1)
+  required    Boolean     @default(true)
+  recipientId String?
+  value       String?
+  fontSize    Int         @default(12)
+  fontFamily  String      @default("Arial")
+  fontColor   String      @default("#000000")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  // Relationships
+  envelope    Envelope?   @relation(fields: [envelopeId], references: [id], onDelete: Cascade)
+  template    Template?   @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  signatures  Signature[]
+
+  @@map("fields")
+}
+
+// Signature model for digital signatures
+model Signature {
+  id              String          @id @default(cuid())
+  envelopeId      String
+  recipientId     String
+  fieldId         String?
+  userId          String?
+  type            SignatureType
+  value           String          // Base64 encoded signature image or text
+  signedAt        DateTime        @default(now())
+  ipAddress       String
+  userAgent       String
+  geolocation     String?
+  certificate     String?         // Digital certificate for advanced signatures
+  timestamp       String?         // RFC 3161 timestamp
+  isValid         Boolean         @default(true)
+  validationError String?
+  createdAt       DateTime        @default(now())
+
+  // Relationships
+  envelope        Envelope        @relation(fields: [envelopeId], references: [id], onDelete: Cascade)
+  recipient       Recipient       @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  field           Field?          @relation(fields: [fieldId], references: [id])
+  user            User?           @relation(fields: [userId], references: [id])
+
+  @@map("signatures")
+}
+
+// Audit log model for compliance and tracking
+model AuditLog {
+  id          String      @id @default(cuid())
+  envelopeId  String?
+  userId      String?
+  action      AuditAction
+  description String
+  ipAddress   String?
+  userAgent   String?
+  metadata    Json?       // Additional context data
+  timestamp   DateTime    @default(now())
+
+  // Relationships
+  envelope    Envelope?   @relation(fields: [envelopeId], references: [id])
+  user        User?       @relation(fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}
+
+// Enums
+enum UserRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum EnvelopeStatus {
+  DRAFT
+  SENT
+  IN_PROGRESS
+  COMPLETED
+  VOIDED
+  EXPIRED
+  DECLINED
+}
+
+enum SigningOrder {
+  PARALLEL    // All recipients can sign simultaneously
+  SEQUENTIAL  // Recipients must sign in order
+}
+
+enum RecipientRole {
+  SIGNER
+  APPROVER
+  CC
+  VIEWER
+}
+
+enum RecipientStatus {
+  PENDING
+  SENT
+  OPENED
+  COMPLETED
+  DECLINED
+  EXPIRED
+}
+
+enum FieldType {
+  SIGNATURE
+  INITIAL
+  TEXT
+  DATE
+  CHECKBOX
+  RADIO
+  DROPDOWN
+  EMAIL
+  NUMBER
+}
+
+enum SignatureType {
+  ELECTRONIC  // Simple electronic signature
+  DIGITAL     // Advanced digital signature with certificate
+  BIOMETRIC   // Biometric signature (future enhancement)
+}
+
+enum AuditAction {
+  USER_CREATED
+  USER_LOGIN
+  USER_LOGOUT
+  ENVELOPE_CREATED
+  ENVELOPE_SENT
+  ENVELOPE_OPENED
+  ENVELOPE_SIGNED
+  ENVELOPE_COMPLETED
+  ENVELOPE_VOIDED
+  ENVELOPE_EXPIRED
+  DOCUMENT_UPLOADED
+  DOCUMENT_DOWNLOADED
+  FIELD_ADDED
+  FIELD_UPDATED
+  FIELD_DELETED
+  RECIPIENT_ADDED
+  RECIPIENT_REMOVED
+  SIGNATURE_APPLIED
+  SIGNATURE_VERIFIED
+  TEMPLATE_CREATED
+  TEMPLATE_USED
+  SYSTEM_ERROR
+}
