@@ -1,0 +1,233 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* TS Sign Design System - Professional Electronic Signing Platform */
+
+@layer base {
+  :root {
+    /* Core Brand Colors - Dark Theme with Gold */
+    --background: 0 0% 8%;
+    --foreground: 0 0% 95%;
+    
+    /* Primary Brand - Gold */
+    --primary: 43 56% 49%;
+    --primary-foreground: 0 0% 8%;
+    --primary-hover: 43 56% 45%;
+    --primary-light: 43 56% 15%;
+    
+    /* Secondary - Dark Gray */
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 0 0% 95%;
+    --secondary-light: 0 0% 12%;
+    
+    /* Success - Professional Green */
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+    --success-light: 142 76% 12%;
+    
+    /* Warning - Professional Amber */
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 8%;
+    --warning-light: 38 92% 15%;
+    
+    /* Error - Professional Red */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-light: 0 84% 15%;
+    
+    /* Neutral Palette */
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 65%;
+    --accent: 0 0% 15%;
+    --accent-foreground: 0 0% 95%;
+    
+    /* Surface Colors */
+    --card: 0 0% 10%;
+    --card-foreground: 0 0% 95%;
+    --popover: 0 0% 10%;
+    --popover-foreground: 0 0% 95%;
+    
+    /* Interactive Elements */
+    --border: 0 0% 20%;
+    --input: 0 0% 15%;
+    --ring: 43 56% 49%;
+
+    
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(43 56% 49%), hsl(43 56% 55%));
+    --gradient-hero: linear-gradient(135deg, hsl(43 56% 49%), hsl(43 56% 55%), hsl(142 76% 45%));
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 10%), hsl(0 0% 12%));
+    --gradient-subtle: linear-gradient(180deg, hsl(0 0% 8%), hsl(0 0% 10%));
+    
+    /* Shadows */
+    --shadow-card: 0 1px 3px 0 hsl(0 0% 0% / 0.3), 0 1px 2px 0 hsl(0 0% 0% / 0.2);
+    --shadow-card-hover: 0 4px 16px 0 hsl(43 56% 49% / 0.15), 0 2px 8px 0 hsl(0 0% 0% / 0.3);
+    --shadow-button: 0 2px 8px 0 hsl(43 56% 49% / 0.3);
+    --shadow-input: inset 0 1px 2px 0 hsl(0 0% 0% / 0.1);
+    --shadow-glow: 0 0 20px hsl(43 56% 49% / 0.3);
+    
+    /* Spacing & Layout */
+    --radius: 0.75rem;
+    --radius-sm: 0.5rem;
+    --radius-lg: 1rem;
+    
+    /* Animation */
+    --transition-base: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* Sidebar */
+    --sidebar-background: 0 0% 5%;
+    --sidebar-foreground: 0 0% 95%;
+    --sidebar-primary: 43 56% 49%;
+    --sidebar-primary-foreground: 0 0% 8%;
+    --sidebar-accent: 0 0% 10%;
+    --sidebar-accent-foreground: 0 0% 95%;
+    --sidebar-border: 0 0% 15%;
+    --sidebar-ring: 43 56% 49%;
+  }
+
+  .dark {
+    /* Dark mode uses the same black and gold theme */
+    --background: 0 0% 5%;
+    --foreground: 0 0% 98%;
+    
+    --primary: 43 56% 52%;
+    --primary-foreground: 0 0% 5%;
+    --primary-hover: 43 56% 48%;
+    --primary-light: 43 56% 12%;
+    
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 98%;
+    --secondary-light: 0 0% 8%;
+    
+    --success: 142 76% 42%;
+    --success-foreground: 0 0% 100%;
+    --success-light: 142 76% 10%;
+    
+    --warning: 38 92% 55%;
+    --warning-foreground: 0 0% 5%;
+    --warning-light: 38 92% 12%;
+    
+    --destructive: 0 84% 65%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-light: 0 84% 12%;
+    
+    --muted: 0 0% 8%;
+    --muted-foreground: 0 0% 70%;
+    --accent: 0 0% 12%;
+    --accent-foreground: 0 0% 98%;
+    
+    --card: 0 0% 7%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 7%;
+    --popover-foreground: 0 0% 98%;
+    
+    --border: 0 0% 18%;
+    --input: 0 0% 12%;
+    --ring: 43 56% 52%;
+    
+    --gradient-primary: linear-gradient(135deg, hsl(43 56% 52%), hsl(43 56% 58%));
+    --gradient-hero: linear-gradient(135deg, hsl(43 56% 52%), hsl(43 56% 58%), hsl(142 76% 42%));
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 7%), hsl(0 0% 9%));
+    --gradient-subtle: linear-gradient(180deg, hsl(0 0% 5%), hsl(0 0% 7%));
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-medium;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  /* Button Variants */
+  .btn-primary {
+    @apply bg-primary hover:bg-primary-hover text-primary-foreground font-medium px-6 py-2.5 rounded-lg transition-all duration-200 shadow-button hover:shadow-card-hover;
+  }
+  
+  .btn-secondary {
+    @apply bg-secondary hover:bg-secondary/90 text-secondary-foreground font-medium px-6 py-2.5 rounded-lg transition-all duration-200;
+  }
+  
+  .btn-success {
+    @apply bg-success hover:bg-success/90 text-success-foreground font-medium px-6 py-2.5 rounded-lg transition-all duration-200;
+  }
+  
+  .btn-ghost {
+    @apply hover:bg-muted text-foreground font-medium px-6 py-2.5 rounded-lg transition-all duration-200;
+  }
+  
+  /* Card Components */
+  .card-elevated {
+    @apply bg-card border border-border rounded-lg shadow-card hover:shadow-card-hover transition-all duration-200;
+  }
+  
+  .card-gradient {
+    background: var(--gradient-card);
+    @apply border border-border rounded-lg shadow-card;
+  }
+  
+  /* Status Indicators */
+  .status-completed {
+    @apply bg-success-light text-success border border-success/20 px-3 py-1 rounded-full text-sm font-medium;
+  }
+  
+  .status-pending {
+    @apply bg-warning-light text-warning border border-warning/20 px-3 py-1 rounded-full text-sm font-medium;
+  }
+  
+  .status-draft {
+    @apply bg-muted text-muted-foreground border border-border px-3 py-1 rounded-full text-sm font-medium;
+  }
+  
+  /* Animations */
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-in-out;
+  }
+  
+  .animate-slide-up {
+    animation: slideUp 0.3s ease-out;
+  }
+  
+  .animate-scale-in {
+    animation: scaleIn 0.2s ease-out;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { 
+    opacity: 0; 
+    transform: translateY(10px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+@keyframes scaleIn {
+  from { 
+    opacity: 0; 
+    transform: scale(0.95); 
+  }
+  to { 
+    opacity: 1; 
+    transform: scale(1); 
+  }
+}
