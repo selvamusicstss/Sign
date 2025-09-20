@@ -1,14 +1,24 @@
 import DashboardStats from '@/components/dashboard/DashboardStats';
 import QuickActions from '@/components/dashboard/QuickActions';
 import RecentDocuments from '@/components/dashboard/RecentDocuments';
+import { useAuth } from '@/hooks/useAuth';
 
 export default function Dashboard() {
+  const { user } = useAuth();
+  
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
+  };
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Page Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-foreground mb-2">
-          Welcome back, Alexandra
+          {getGreeting()}, {user?.firstName || 'there'}
         </h1>
         <p className="text-muted-foreground">
           Here's what's happening with your documents today.

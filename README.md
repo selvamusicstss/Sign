@@ -1,6 +1,6 @@
 # E-Signature Application
 
-A comprehensive, secure e-signature platform built with React, Node.js, and PostgreSQL. Features document upload, multi-signer workflows, real-time collaboration, digital signatures, and compliance tracking.
+A comprehensive web-based electronic signature application built with React, TypeScript, and modern web technologies. This application provides secure document signing, multi-signer workflows, real-time tracking, and compliance features with a complete frontend implementation ready for backend integration.
 
 ## 🚀 Features
 

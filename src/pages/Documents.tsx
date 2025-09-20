@@ -3,12 +3,13 @@ import { Search, Filter, Plus, Grid, List } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import DocumentUpload from '@/components/documents/DocumentUpload';
-import RecentDocuments from '@/components/dashboard/RecentDocuments';
+import DocumentList from '@/components/documents/DocumentList';
 
 export default function Documents() {
   const [showUpload, setShowUpload] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
   const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -82,21 +83,51 @@ export default function Documents() {
         
         {/* Status Filter Pills */}
         <div className="flex flex-wrap gap-2 mt-4">
-          <Button variant="ghost" size="sm" className="status-completed">
-            Completed (12)
+          <Button 
+            variant={statusFilter === '' ? 'default' : 'ghost'} 
+            size="sm"
+            onClick={() => setStatusFilter('')}
+          >
+            All
           </Button>
-          <Button variant="ghost" size="sm" className="status-pending">
-            Pending (8)
+          <Button 
+            variant={statusFilter === 'completed' ? 'default' : 'ghost'} 
+            size="sm"
+            onClick={() => setStatusFilter('completed')}
+          >
+            Completed
           </Button>
-          <Button variant="ghost" size="sm" className="status-draft">
-            Draft (5)
+          <Button 
+            variant={statusFilter === 'in_progress' ? 'default' : 'ghost'} 
+            size="sm"
+            onClick={() => setStatusFilter('in_progress')}
+          >
+            In Progress
+          </Button>
+          <Button 
+            variant={statusFilter === 'sent' ? 'default' : 'ghost'} 
+            size="sm"
+            onClick={() => setStatusFilter('sent')}
+          >
+            Sent
+          </Button>
+          <Button 
+            variant={statusFilter === 'draft' ? 'default' : 'ghost'} 
+            size="sm"
+            onClick={() => setStatusFilter('draft')}
+          >
+            Draft
           </Button>
         </div>
       </div>
 
       {/* Documents List */}
       <div>
-        <RecentDocuments />
+        <DocumentList 
+          searchQuery={searchQuery}
+          statusFilter={statusFilter}
+          viewMode={viewMode}
+        />
       </div>
 
       {/* Empty State (when no documents) */}
